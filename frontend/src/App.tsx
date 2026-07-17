@@ -198,6 +198,11 @@ function FormInput({ label, placeholder, required = false, value, onChange, type
 
 // --- Main App ---
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+    ? '' 
+    : 'https://management-web-1352.onrender.com');
+
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return localStorage.getItem('isLoggedIn') === 'true';
@@ -238,12 +243,12 @@ export default function App() {
     const loadData = async () => {
       try {
         const [studentsRes, facultyRes, principalsRes, hodsRes, departmentsRes, announcementsRes] = await Promise.all([
-          fetch('/api/students'),
-          fetch('/api/faculty'),
-          fetch('/api/principals'),
-          fetch('/api/hods'),
-          fetch('/api/departments'),
-          fetch('/api/announcements')
+          fetch(`${API_BASE_URL}/api/students`),
+          fetch(`${API_BASE_URL}/api/faculty`),
+          fetch(`${API_BASE_URL}/api/principals`),
+          fetch(`${API_BASE_URL}/api/hods`),
+          fetch(`${API_BASE_URL}/api/departments`),
+          fetch(`${API_BASE_URL}/api/announcements`)
         ]);
         
         if (!studentsRes.ok || !facultyRes.ok || !principalsRes.ok || !hodsRes.ok || !departmentsRes.ok || !announcementsRes.ok) {
@@ -267,7 +272,7 @@ export default function App() {
     e.preventDefault();
     setAuthError(null);
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: loginEmail, password: loginPassword })
@@ -295,7 +300,7 @@ export default function App() {
       return;
     }
     try {
-      const response = await fetch('/api/auth/signup', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: signupEmail, password: signupPassword, username: signupName })
@@ -322,7 +327,7 @@ export default function App() {
 
   const handleSelectStudent = async (student: Student) => {
     try {
-      const response = await fetch(`/api/students/${student.id}`);
+      const response = await fetch(`${API_BASE_URL}/api/students/${student.id}`);
       if (response.ok) {
         const fullData = await response.json();
         setSelectedStudent(fullData);
@@ -338,7 +343,7 @@ export default function App() {
   const handleSelectFaculty = async (f: any, type: string) => {
     try {
       const endpoint = type === 'principals' ? '/api/principals' : type === 'hods' ? '/api/hods' : '/api/faculty';
-      const response = await fetch(`${endpoint}/${f.id}`);
+      const response = await fetch(`${API_BASE_URL}${endpoint}/${f.id}`);
       if (response.ok) {
         const fullData = await response.json();
         setSelectedFaculty(fullData);
@@ -354,7 +359,7 @@ export default function App() {
       if (principals.find(p => p.id === updatedFaculty.id)) endpoint = '/api/principals';
       else if (hods.find(h => h.id === updatedFaculty.id)) endpoint = '/api/hods';
 
-      await fetch(`${endpoint}/${updatedFaculty.id}`, {
+      await fetch(`${API_BASE_URL}${endpoint}/${updatedFaculty.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedFaculty)
@@ -370,7 +375,7 @@ export default function App() {
 
   const handleCreateStudent = async (studentData: any) => {
     try {
-      const response = await fetch('/api/students', {
+      const response = await fetch(`${API_BASE_URL}/api/students`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(studentData)
@@ -385,7 +390,7 @@ export default function App() {
 
   const handleUpdateStudent = async (updatedStudent: Student) => {
     try {
-      const response = await fetch(`/api/students/${updatedStudent.id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/students/${updatedStudent.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedStudent)
@@ -402,7 +407,7 @@ export default function App() {
   const handleDeleteStudent = async (id: string) => {
     if (!window.confirm('Delete student profile?')) return;
     try {
-      const response = await fetch(`/api/students/${id}`, { method: 'DELETE' });
+      const response = await fetch(`${API_BASE_URL}/api/students/${id}`, { method: 'DELETE' });
       if (response.ok) {
         setStudents(prev => prev.filter(s => s.id !== id));
         setSelectedStudent(null);
@@ -412,7 +417,7 @@ export default function App() {
 
   const handleCreateAnnouncement = async (announcementData: any) => {
     try {
-      const response = await fetch('/api/announcements', {
+      const response = await fetch(`${API_BASE_URL}/api/announcements`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(announcementData)
@@ -430,7 +435,7 @@ export default function App() {
   const handleDeleteAnnouncement = async (id: string) => {
     if (!window.confirm('Delete this announcement?')) return;
     try {
-      const response = await fetch(`/api/announcements/${id}`, { method: 'DELETE' });
+      const response = await fetch(`${API_BASE_URL}/api/announcements/${id}`, { method: 'DELETE' });
       if (response.ok) {
         setAnnouncements(prev => prev.filter(a => a.id !== id && a._id !== id));
       }
